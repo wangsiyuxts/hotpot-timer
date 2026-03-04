@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#8A2BE2">
+    <meta name="description" content="火锅食材计时器 - 精准计时，美味不等待">
+    <title>火锅计时器</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 头部 -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <span class="hotpot-icon">🍲</span>
+                    火锅计时器
+                </h1>
+                <nav class="nav-tabs">
+                    <button class="nav-tab active" data-tab="timer">⏱️ 计时器</button>
+                    <button class="nav-tab" data-tab="data">📊 数据管理</button>
+                    <button class="nav-tab" data-tab="settings">⚙️ 设置</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="app-main">
+            <!-- 计时器页面 -->
+            <section id="timer-page" class="page active">
+                <!-- 火锅类型选择 -->
+                <div id="hotpot-selector" class="section">
+                    <h3 class="section-title">选择火锅类型</h3>
+                    <div class="category-tabs" id="hotpot-category-tabs"></div>
+                    <div class="hotpot-grid" id="hotpot-grid"></div>
+                </div>
+
+                <!-- 食材选择 -->
+                <div id="food-selector" class="section" style="display: none;">
+                    <h3 class="section-title">选择食材</h3>
+                    <div class="search-box">
+                        <input type="text" id="food-search" placeholder="搜索食材...">
+                    </div>
+                    <div class="category-tabs" id="food-category-tabs"></div>
+                    <div class="texture-selector">
+                        <span class="texture-label">口感偏好：</span>
+                        <button class="texture-btn active" data-texture="crispy">🥬 脆嫩</button>
+                        <button class="texture-btn" data-texture="soft">🍲 软糯</button>
+                    </div>
+                    <div class="food-grid" id="food-grid"></div>
+                </div>
+
+                <!-- 活动计时器 -->
+                <div id="active-timers" class="section" style="display: none;">
+                    <div class="timers-header">
+                        <h3>计时中的食材</h3>
+                        <div class="header-actions">
+                            <button id="pause-all-btn" class="btn-pause-all" style="display: none;">⏸ 全部暂停</button>
+                            <button id="resume-all-btn" class="btn-resume-all" style="display: none;">▶ 全部继续</button>
+                            <button id="clear-all-btn" class="btn-clear-all">🗑️ 清空全部</button>
+                        </div>
+                    </div>
+                    <div class="timers-grid" id="timers-grid"></div>
+                    <div id="add-more-section" class="add-more-section">
+                        <button class="btn-add-more">➕ 添加更多食材</button>
+                    </div>
+                </div>
+
+                <!-- 空状态提示 -->
+                <div id="empty-state" class="empty-state">
+                    <div class="empty-icon">🍲</div>
+                    <h3>请先选择火锅类型</h3>
+                    <p>选择火锅类型后，系统会自动调整食材的最佳烹饪时间</p>
+                </div>
+            </section>
+
+            <!-- 数据管理页面 -->
+            <section id="data-page" class="page">
+                <div class="manager-tabs">
+                    <button class="manager-tab active" data-manager="hotpot">🍲 火锅类型</button>
+                    <button class="manager-tab" data-manager="food">🥩 食材管理</button>
+                </div>
+
+                <div class="manager-content">
+                    <!-- 火锅类型管理 -->
+                    <div id="hotpot-manager" class="manager-panel active">
+                        <div class="manager-header">
+                            <h3>火锅类型管理</h3>
+                            <button class="btn-add" id="add-hotpot-btn">➕ 添加火锅类型</button>
+                        </div>
+                        <div class="search-filter">
+                            <input type="text" id="hotpot-search" placeholder="搜索火锅类型...">
+                            <select id="hotpot-filter" class="filter-select">
+                                <option value="">全部分类</option>
+                            </select>
+                        </div>
+                        <div class="data-list" id="hotpot-list"></div>
+                    </div>
+
+                    <!-- 食材管理 -->
+                    <div id="food-manager" class="manager-panel">
+                        <div class="manager-header">
+                            <h3>食材管理</h3>
+                            <button class="btn-add" id="add-food-btn">➕ 添加食材</button>
+                        </div>
+                        <div class="search-filter">
+                            <input type="text" id="food-manage-search" placeholder="搜索食材...">
+                            <select id="food-filter" class="filter-select">
+                                <option value="">全部分类</option>
+                            </select>
+                        </div>
+                        <div class="data-list" id="food-manage-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 设置页面 -->
+            <section id="settings-page" class="page">
+                <div class="settings-section">
+                    <h3 class="section-title">🔔 提醒设置</h3>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-label">语音播报</span>
+                            <span class="setting-desc">计时结束时语音播报"食材好了"</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="voice-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-label">震动提醒</span>
+                            <span class="setting-desc">计时结束时手机震动提醒</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="vibration-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-label">系统通知</span>
+                            <span class="setting-desc">计时结束时发送系统通知</span>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="notification-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div id="permission-notice" class="permission-notice" style="display: none;">
+                        <button id="request-permission-btn" class="btn-request-permission">请求通知权限</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3 class="section-title">🍳 默认设置</h3>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <span class="setting-label">默认口感</span>
+                            <span class="setting-desc">选择食材时的默认口感偏好</span>
+                        </div>
+                        <div class="texture-options">
+                            <button class="texture-option active" data-default-texture="crispy">🥬 脆嫩</button>
+                            <button class="texture-option" data-default-texture="soft">🍲 软糯</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3 class="section-title">📊 数据统计</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-hotpot-types">0</span>
+                            <span class="stat-label">火锅类型</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-foods">0</span>
+                            <span class="stat-label">食材种类</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-custom-hotpot">0</span>
+                            <span class="stat-label">自定义火锅</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-custom-foods">0</span>
+                            <span class="stat-label">自定义食材</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3 class="section-title">💾 数据管理</h3>
+                    <div class="data-actions">
+                        <button class="btn-export" id="export-btn">📤 导出数据</button>
+                        <button class="btn-import" id="import-btn">📥 导入数据</button>
+                        <button class="btn-reset" id="reset-btn">🔄 重置数据</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3 class="section-title">ℹ️ 关于</h3>
+                    <div class="about-content">
+                        <p><strong>火锅计时器</strong> v1.0</p>
+                        <p>精准计时，美味不等待</p>
+                        <p class="copyright">© 2024 Hotpot Timer</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="app-footer">
+            <p>火锅计时器 v1.0 | 精准计时，美味不等待</p>
+        </footer>
+    </div>
+
+    <!-- 模态框：添加食材 -->
+    <div id="add-food-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="food-modal-title">添加食材</h3>
+                <button class="modal-close" data-close="add-food-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="food-form">
+                    <div class="form-section">
+                        <h4>基本信息</h4>
+                        <div class="form-group">
+                            <label>名称 *</label>
+                            <input type="text" id="food-name" required placeholder="如：特色牛肉丸">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>分类 *</label>
+                                <select id="food-category" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>子分类</label>
+                                <input type="text" id="food-subcategory" placeholder="如：牛肉类">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>图标</label>
+                            <div class="icon-selector">
+                                <input type="text" id="food-icon" placeholder="输入emoji图标" class="icon-input">
+                                <div class="icon-preview" id="food-icon-preview">🍽️</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>描述 *</label>
+                            <textarea id="food-description" required rows="3" placeholder="描述这个食材的特点..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h4>烹饪时间</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>脆嫩口感（秒）*</label>
+                                <input type="number" id="food-crispy-time" required min="1" max="3600" value="60">
+                            </div>
+                            <div class="form-group">
+                                <label>软糯口感（秒）*</label>
+                                <input type="number" id="food-soft-time" required min="1" max="3600" value="120">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>烹饪提示</label>
+                            <input type="text" id="food-tips" placeholder="如：浮起后再煮1分钟">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" data-close="add-food-modal">取消</button>
+                        <button type="submit" class="btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：添加火锅类型 -->
+    <div id="add-hotpot-modal" class="modal-overlay">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3 id="hotpot-modal-title">添加火锅类型</h3>
+                <button class="modal-close" data-close="add-hotpot-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="hotpot-form">
+                    <div class="form-section">
+                        <h4>基本信息</h4>
+                        <div class="form-group">
+                            <label>名称 *</label>
+                            <input type="text" id="hotpot-name" required placeholder="如：我的特色火锅">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>分类 *</label>
+                                <select id="hotpot-category-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>子分类</label>
+                                <input type="text" id="hotpot-subcategory" placeholder="如：麻辣系列">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>描述 *</label>
+                            <textarea id="hotpot-description" required rows="3" placeholder="描述这个火锅类型的特点..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h4>锅底配置</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>汤底温度 (°C)</label>
+                                <input type="number" id="hotpot-temperature" min="60" max="100" value="100">
+                            </div>
+                            <div class="form-group">
+                                <label>辣度</label>
+                                <div class="spiciness-selector" id="spiciness-selector"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                        <h4>烹饪时间调整系数</h4>
+                        <p class="section-desc">调整系数说明：1.0为基准，小于1表示更快熟，大于1表示需更久</p>
+                        <div class="adjustment-factors">
+                            <div class="factor-item">
+                                <label>肉类</label>
+                                <input type="number" id="factor-meat" step="0.05" min="0.5" max="2" value="1.0">
+                            </div>
+                            <div class="factor-item">
+                                <label>内脏类</label>
+                                <input type="number" id="factor-offal" step="0.05" min="0.5" max="2" value="1.0">
+                            </div>
+                            <div class="factor-item">
+                                <label>海鲜类</label>
+                                <input type="number" id="factor-seafood" step="0.05" min="0.5" max="2" value="1.0">
+                            </div>
+                            <div class="factor-item">
+                                <label>蔬菜类</label>
+                                <input type="number" id="factor-vegetable" step="0.05" min="0.5" max="2" value="1.0">
+                            </div>
+                            <div class="factor-item">
+                                <label>豆制品</label>
+                                <input type="number" id="factor-tofu" step="0.05" min="0.5" max="2" value="1.0">
+                            </div>
+                            <div class="factor-item">
+                                <label>菌菇类</label>
+                                <input type="number" id="factor-mushroom" step="0.05" min="0.5" max="2" value="1.0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" data-close="add-hotpot-modal">取消</button>
+                        <button type="submit" class="btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：导入数据 -->
+    <div id="import-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>导入数据</h3>
+                <button class="modal-close" data-close="import-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="import-data" rows="10" placeholder="请粘贴导出的JSON数据..."></textarea>
+                <div class="modal-actions">
+                    <button class="btn-secondary" data-close="import-modal">取消</button>
+                    <button class="btn-primary" id="confirm-import-btn">确认导入</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：添加更多食材 -->
+    <div id="add-more-modal" class="modal-overlay">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>添加食材</h3>
+                <button class="modal-close" data-close="add-more-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="search-box">
+                    <input type="text" id="add-more-search" placeholder="搜索食材...">
+                </div>
+                <div class="category-tabs" id="add-more-category-tabs"></div>
+                <div class="texture-selector">
+                    <span class="texture-label">口感偏好：</span>
+                    <button class="texture-btn active" data-add-texture="crispy">🥬 脆嫩</button>
+                    <button class="texture-btn" data-add-texture="soft">🍲 软糯</button>
+                </div>
+                <div class="food-grid" id="add-more-food-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本 -->
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/timer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
